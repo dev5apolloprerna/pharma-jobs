@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\admin;
+
+use App\Http\Controllers\Controller;
+
+use Illuminate\Http\Request;
+use App\Models\MetaData;
+
+class MetaDataController extends Controller
+{
+    public function index()
+    {
+        $data = MetaData::get();
+        return view('admin.metaData.index', compact('data'));
+    }
+
+    public function edit($id)
+    {
+        $data = MetaData::whereId($id)->get();
+        return view('admin.metaData.edit', compact('data'));
+    }
+
+    public function update(Request $request)
+    {
+                $id=$request->id;
+
+        $updateData = array(
+            'pagename' => $request->pagename,
+            'metaTitle' => $request->metaTitle,
+            'metaKeyword' => $request->metaKeyword,
+            'metaDescription' => $request->metaDescription,
+            'head' => $request->head,
+            'body' => $request->body,
+            'h1tag' => $request->h1tag,
+            'h1taggrey' => $request->h1taggrey,
+        );
+        MetaData::whereId($id)->update($updateData);
+        $data = MetaData::whereId($id)->get();
+
+        return redirect()->route('metaData.index')->with('success', 'Data Updated Successfully');
+    }
+     public function view(Request $request, $id)
+    {
+        try{
+        $datas = MetaData::where(['id' => $id])->first();
+
+        return view('admin.metaData.view',compact('datas'));
+        } catch (\Exception $e) {
+        report($e);
+        return false;
+        }
+    }
+}
